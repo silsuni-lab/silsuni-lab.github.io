@@ -1,12 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { t } from '../src/core/i18n/messages';
 import { DEFAULT_LOCALE, LOCALES, type Locale } from '../src/core/i18n/locales';
 
 /*
  * 정적 페이지 다섯 벌(ko: /, en: /en/, zh-TW: /zh-TW/, …)과 sitemap.xml을
- * 지킨다. 정적 텍스트는 카탈로그와 같은 말이어야 하고, 모든 페이지는 같은
- * 구조를 유지해야 한다 — 한쪽만 고치면 번역이 새는지 몰라서다.
+ * 지킨다. 도구는 silbap.com으로 옮겼고, 모든 페이지는 그리로 가는 링크
+ * 하나만 남긴 안내 페이지다.
  *
  * 사이트 루트는 package.json의 homepage와 같다. 도메인이 바뀌면 여기와
  * 각 index.html · public/sitemap.xml을 함께 고친다.
@@ -33,10 +32,6 @@ const LANG_FILE: Readonly<Record<Locale, string>> = {
 const LANG_FILES: readonly [Locale, string][] = LOCALES.map((l) => [l, LANG_FILE[l]]);
 
 const read = (rel: string) => readFileSync(rel, 'utf8');
-
-function idsOf(html: string): string[] {
-  return [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]!).sort();
-}
 
 /** 한국어가 아닌 페이지들. 기준(ko)과 대조하거나 한글 잔존을 볼 때 쓴다. */
 const TRANSLATED = LANG_FILES.filter(([locale]) => locale !== DEFAULT_LOCALE);
@@ -89,13 +84,6 @@ describe('정적 페이지 — 다섯 언어', () => {
     }
   });
 
-  it('모든 페이지가 같은 구조(같은 id 집합)를 갖는다', () => {
-    const base = idsOf(read(LANG_FILE[DEFAULT_LOCALE]));
-    for (const [, file] of TRANSLATED) {
-      expect(idsOf(read(file)), file).toEqual(base);
-    }
-  });
-
   it('각 페이지에 자기 언어가 표시된다', () => {
     for (const [locale, file] of LANG_FILES) {
       expect(read(file), file).toMatch(new RegExp(`<html lang="${locale}">`));
@@ -109,26 +97,13 @@ describe('정적 페이지 — 다섯 언어', () => {
     }
   });
 
-  it('정적 문구가 카탈로그와 같은 말이다', () => {
-    const keys = [
-      'app.title', 'app.subLine1', 'section.size', 'section.presets',
-      'section.preview', 'section.pattern', 'control.paper',
-      'control.download',
-    ] as const;
+  it('도구 없이 silbap 링크 하나만 남긴다', () => {
+    // silbap은 한국어·영어뿐이라 한국어가 아닌 페이지는 영어판으로 보낸다.
     for (const [locale, file] of LANG_FILES) {
       const html = read(file);
-      for (const key of keys) {
-        expect(html, `${locale} ${key}`).toContain(t(locale, key));
-      }
-      // 축척 안내도 카탈로그와 같은 말이어야 한다. 정적 HTML이 다른 말을
-      // 하고 있으면 스크립트가 붙는 순간 문구가 한 번 바뀐다.
-      expect(html, `${locale} printCheck`).toContain(t(locale, 'control.printCheck'));
-    }
-  });
-
-  it('각 페이지에 언어 전환 드롭다운 자리가 있다', () => {
-    for (const [, file] of LANG_FILES) {
-      expect(read(file), file).toContain('id="lang-select"');
+      const url = locale === DEFAULT_LOCALE ? 'https://silbap.com/' : 'https://silbap.com/en';
+      expect([...html.matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1]), file).toEqual([url]);
+      expect(html, file).not.toContain('<script');
     }
   });
 });
@@ -200,8 +175,7 @@ describe('sitemap.xml', () => {
 });
 
 /*
- * 네모 파우치는 silbap 회원 전용으로 넘길 도구다. 만드는 동안만 여기 감춰
- * 두므로, 검색엔진과 사각 화면·sitemap 어디에서도 이리로 오는 길이 없어야 한다.
+ * 네모 파우치 주소도 silbap 안내 페이지로 바꿨다. 도구는 여기서 열리지 않고, 검색엔진과 사각 화면·sitemap 어디에서도 이리로 오는 길이 없어야 한다.
  */
 describe('정적 페이지 — 네모 파우치는 감춰 둔다', () => {
   const SQUARE_FILE = 'square-pouch/index.html';
@@ -211,7 +185,8 @@ describe('정적 페이지 — 네모 파우치는 감춰 둔다', () => {
     expect(html).toContain('<html lang="ko">');
     expect(html).toContain('<meta name="robots" content="noindex, nofollow" />');
     expect(html).not.toContain('rel="canonical"');
-    expect(html).toContain('<script type="module" src="./main.ts"></script>');
+    expect(html).toContain('<a href="https://silbap.com/">');
+    expect(html).not.toContain('<script');
   });
 
   it('사각 화면과 sitemap에서 링크하지 않는다', () => {

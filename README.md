@@ -2,9 +2,12 @@
 
 완성 치수를 입력하면 파우치 전개도를 1:1 실치수 PDF로 만들어주는 정적 웹 도구. 두 가지를 만든다.
 
-- **사각사각 지퍼 파우치** — 가로·높이·바닥폭 → **https://silsuni-lab.github.io/**
+- **사각사각 지퍼 파우치** — 가로·높이·바닥폭 → **https://silbap.com/patterns/boxy-pouch**
 - **동글동글 원통 파우치** — 지름·옆면 높이·뚜껑 높이 → **https://silbap.com/patterns/round-pouch** ([계산](#원통-파우치)) · *실밥 줍는 사이 회원 전용*
-- **네모네모 손잡이 파우치** — 가로·폭·옆면 높이·뚜껑 높이 → `/square-pouch/` ([계산](#네모네모-손잡이-파우치)) · *시험 중, silbap 회원 전용으로 넘길 예정*
+- **네모네모 손잡이 파우치** — 가로·폭·옆면 높이·뚜껑 높이 ([계산](#네모네모-손잡이-파우치)) · *아직 공개 전*
+
+> **이 사이트는 실밥 줍는 사이(silbap.com)로 가는 안내 페이지만 남겼다.** `/`·`/en/`·`/ja/`·`/zh-CN/`·`/zh-TW/`·`/square-pouch/`에서는
+> 도구가 열리지 않는다. 계산·화면 코드는 `src/`에, 예전 페이지 HTML은 git 기록(`e0d4a2d`)에 있다. 아래 화면 설명은 옮기기 전 도구 기준이다.
 
 > **원통 파우치는 실밥 줍는 사이(silbap.com)로 옮겼다.** 가입하고 글을 1개 올린 회원만 쓸 수 있다.
 > 이 저장소의 `/round-pouch/`(5개 언어)는 이제 silbap으로 넘기는 안내 페이지뿐이고 도구 코드를 싣지 않는다.
@@ -24,7 +27,7 @@
 
 A static web tool that turns finished dimensions into a print-ready, true-to-scale PDF sewing pattern. Two kinds:
 
-- **Boxy zipper pouch** — width, height, depth. → **https://silsuni-lab.github.io/**
+- **Boxy zipper pouch** — width, height, depth. → moved to **https://silbap.com/en/patterns/boxy-pouch**
 - **Round pouch with a hinged lid** — diameter, side height, lid height. → moved to **https://silbap.com/patterns/round-pouch** (members only)
 
 Enter the dimensions in millimetres. The tool drafts the flat pattern, tiles it across A4 or A3 sheets and hands you a PDF to print at 100&nbsp;% scale. A 10&nbsp;mm seam allowance is included by default. Both kinds share the same printing, seam allowance and multi-sheet assembly.
